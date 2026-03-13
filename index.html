@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Everyday Food - الكامل</title>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; direction: rtl; background: #fafafa; display: flex; flex-direction: column; min-height: 100vh; }
+        
+        /* HEADER */
+        header { background: #111; color: white; display: flex; justify-content: space-between; align-items: center; padding: 15px 40px; }
+        .logo { font-size: 24px; font-weight: bold; color: orange; }
+        nav { display: flex; align-items: center; gap: 15px; }
+        nav a { color: white; text-decoration: none; font-weight: bold; cursor: pointer; }
+        
+        /* USER PROFILE */
+        #user-profile { display: none; align-items: center; gap: 10px; background: rgba(255,255,255,0.1); padding: 5px 15px; border-radius: 20px; }
+        #user-profile img { width: 30px; height: 30px; border-radius: 50%; border: 1px solid orange; }
+        #user-name { font-size: 14px; color: white; }
+
+        /* HERO */
+        .hero { height: 350px; background: url("https://images.unsplash.com/photo-1504674900247-0877df9cc836"); background-size: cover; background-position: center; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; text-align: center; }
+        .hero h1 { font-size: 40px; margin: 0; background: rgba(0,0,0,0.5); padding: 10px 20px; border-radius: 10px; }
+        .search-box { margin-top: 20px; background: white; padding: 10px; border-radius: 30px; width: 60%; display: flex; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .search-box input { flex: 1; border: none; outline: none; padding: 10px; font-size: 16px; background: transparent; }
+        .search-box button { background: orange; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+
+        /* GRID */
+        .container { padding: 40px; flex: 1; }
+        .food-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); cursor: pointer; transition: 0.3s; }
+        .card:hover { transform: scale(1.03); }
+        .card img { width: 100%; height: 170px; object-fit: cover; }
+        .card-body { padding: 15px; }
+
+        /* RECIPE PAGE */
+        .recipe-page { display: none; padding: 30px; background: white; margin: 20px 40px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .recipe-page img { width: 100%; max-width: 600px; border-radius: 10px; margin-bottom: 20px; }
+        .content-text { line-height: 1.8; font-size: 17px; white-space: pre-line; color: #333; }
+        h3 { color: #d35400; border-bottom: 2px solid orange; display: inline-block; margin-top: 25px; }
+
+        /* RATING & COMMENTS */
+        .stars span { font-size: 30px; cursor: pointer; color: #ccc; }
+        .stars span.active { color: orange; }
+        .comment-box { margin-top: 30px; border-top: 1px solid #ddd; padding-top: 20px; }
+        .comment-box textarea { width: 100%; height: 80px; padding: 10px; border-radius: 5px; border: 1px solid #ddd; margin-bottom: 10px; }
+        .comment { background: #f1f1f1; padding: 10px 15px; margin-top: 10px; border-radius: 5px; border-right: 5px solid orange; }
+
+        /* FOOTER */
+        footer { background: #003366; color: white; text-align: center; padding: 15px 0; margin-top: 40px; font-size: 14px; }
+        .back-btn { background: #111; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">🍽 Everyday Food</div>
+    <nav>
+        <a onclick="home()">الرئيسية</a>
+        
+        <div id="g_id_onload"
+             data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+             data-callback="handleCredentialResponse">
+        </div>
+        <div class="g_id_signin" data-type="standard"></div>
+        
+        <div id="user-profile">
+            <span id="user-name"></span>
+            <img id="user-pic" src="" alt="User">
+            <a onclick="logout()" style="font-size: 12px; color: #ff4d4d; margin-right: 10px;">خروج</a>
+        </div>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>أفضل وصفات الطبخ</h1>
+    <div class="search-box">
+        <input id="search" placeholder="ابحث عن أكلة (بيتزا، برجر، كشري)...">
+        <button onclick="searchFood()">بحث</button>
+    </div>
+</section>
+
+<div class="container">
+    <div class="food-grid" id="foods">
+        <div class="card" onclick="openRecipe('pizza')">
+            <img src="https://images.unsplash.com/photo-1594007654729-407eedc4be65">
+            <div class="card-body"><h3>بيتزا إيطالية</h3></div>
+        </div>
+        <div class="card" onclick="openRecipe('burger')">
+            <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd">
+            <div class="card-body"><h3>برجر كلاسيك</h3></div>
+        </div>
+        <div class="card" onclick="openRecipe('koshary')">
+            <img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d">
+            <div class="card-body"><h3>كشري مصري</h3></div>
+        </div>
+    </div>
+</div>
+
+<div class="recipe-page" id="recipe">
+    <button class="back-btn" onclick="home()">⬅ رجوع للرئيسية</button>
+    <h1 id="title"></h1>
+    <img id="image">
+    <div>
+        <h3>المكونات المطلوبة</h3>
+        <p id="ingredients" class="content-text"></p>
+    </div>
+    <div>
+        <h3>طريقة التحضير بالتفصيل</h3>
+        <p id="steps" class="content-text"></p>
+    </div>
+    <h3>تقييم الوصفة</h3>
+    <div class="stars">
+        <span onclick="rate(1)">★</span><span onclick="rate(2)">★</span><span onclick="rate(3)">★</span><span onclick="rate(4)">★</span><span onclick="rate(5)">★</span>
+    </div>
+    <div class="comment-box">
+        <h3>التعليقات</h3>
+        <textarea id="commentText" placeholder="شاركنا رأيك..."></textarea>
+        <button onclick="addComment()" style="background: #111; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">إضافة تعليق</button>
+        <div id="comments"></div>
+    </div>
+</div>
+
+<footer>&copy; 2026 جميع الحقوق محفوظة لدى Everyday Food | عالم الوصفات الشهية</footer>
+
+<script>
+    const recipes = {
+        pizza: {
+            title: "بيتزا إيطالية نابوليتان الأصلية",
+            image: "https://images.unsplash.com/photo-1594007654729-407eedc4be65",
+            ingredients: "• 500 جرام دقيق مخبوزات\n• 300 مل ماء دافئ\n• ملعقة صغيرة خميرة فورية\n• ملعقة كبيرة زيت زيتون\n• جبنة موزاريلا وريحان طازج",
+            steps: "1. اعجن المكونات واتركها تختمر ساعة.\n2. افرد العجينة وضع الصلصة والجبن.\n3. اخبزها في فرن ساخن لمدة 15 دقيقة."
+        },
+        burger: {
+            title: "برجر كلاسيك بخلطة الشيف",
+            image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd",
+            ingredients: "• 500 جرام لحم بقري\n• ملح وفلفل أسود\n• خبز برجر وشرائح جبنة شيدر\n• خس وطماطم وصوص خاص",
+            steps: "1. شكل اللحم لدوائر واشويها.\n2. ضع الجبن فوق اللحم ليذوب.\n3. رتب الساندوتش مع الخضروات والصوص."
+        },
+        koshary: {
+            title: "كشري مصري أصيل",
+            image: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d",
+            ingredients: "• أرز وعدس ومكرونة\n• عصير طماطم وثوم\n• بصل مقطع شرائح (ورد)\n• خل وكمون",
+            steps: "1. اطبخ الأرز والعدس والشعرية معاً.\n2. اسلق المكرونة وحضر صلصة الطماطم بالثوم.\n3. حمر البصل وقدم الطبق مع الدقة."
+        }
+    };
+
+    function handleCredentialResponse(response) {
+        const responsePayload = parseJwt(response.credential);
+        const userData = { name: responsePayload.name, picture: responsePayload.picture };
+        localStorage.setItem('user', JSON.stringify(userData));
+        showUser(userData);
+    }
+
+    function parseJwt(token) {
+        var base64Url = token.split('.')[1];
+        var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        return JSON.parse(window.atob(base64));
+    }
+
+    function showUser(user) {
+        document.querySelector('.g_id_signin').style.display = 'none';
+        document.getElementById('user-profile').style.display = 'flex';
+        document.getElementById('user-name').innerText = user.name;
+        document.getElementById('user-pic').src = user.picture;
+    }
+
+    function logout() {
+        localStorage.removeItem('user');
+        location.reload();
+    }
+
+    window.onload = function() {
+        const savedUser = localStorage.getItem('user');
+        if (savedUser) showUser(JSON.parse(savedUser));
+    }
+
+    function openRecipe(id) {
+        document.querySelector(".container").style.display = "none";
+        document.querySelector(".hero").style.display = "none";
+        document.getElementById("recipe").style.display = "block";
+        let r = recipes[id];
+        document.getElementById("title").innerText = r.title;
+        document.getElementById("image").src = r.image;
+        document.getElementById("ingredients").innerText = r.ingredients;
+        document.getElementById("steps").innerText = r.steps;
+        window.scrollTo(0, 0);
+    }
+
+    function home() {
+        document.querySelector(".container").style.display = "block";
+        document.querySelector(".hero").style.display = "flex";
+        document.getElementById("recipe").style.display = "none";
+        let cards = document.querySelectorAll(".card");
+        cards.forEach(card => card.style.display = "block");
+    }
+
+    function searchFood() {
+        let input = document.getElementById("search").value.toLowerCase();
+        let cards = document.querySelectorAll(".card");
+        cards.forEach(card => {
+            let title = card.querySelector("h3").innerText.toLowerCase();
+            card.style.display = title.includes(input) ? "block" : "none";
+        });
+    }
+
+    function rate(n) {
+        let stars = document.querySelectorAll(".stars span");
+        stars.forEach((s, i) => { s.classList.toggle("active", i < n); });
+    }
+
+    function addComment() {
+        let text = document.getElementById("commentText").value;
+        if (!text) return;
+        let div = document.createElement("div");
+        div.className = "comment";
+        div.innerText = text;
+        document.getElementById("comments").appendChild(div);
+        document.getElementById("commentText").value = "";
+    }
+</script>
+</body>
+</html>
